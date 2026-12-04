@@ -203,6 +203,18 @@ services:
         soft: 65536
         hard: 65536
 
+  # ─── AlertManager Discord Bridge ──────────────────────────────
+  alertmanager-discord:
+    image: benjojo/alertmanager-discord:latest
+    container_name: alertmanager-discord
+    restart: unless-stopped
+    environment:
+      DISCORD_WEBHOOK: ${DISCORD_WEBHOOK_URL}
+    networks:
+      - devsecops
+    depends_on:
+      - alertmanager
+
   # ─── OWASP ZAP (DAST) ─────────────────────────────────────────
   zap:
     image: ghcr.io/zaproxy/zaproxy:stable

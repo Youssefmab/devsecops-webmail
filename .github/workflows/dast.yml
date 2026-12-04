@@ -53,6 +53,7 @@ jobs:
             report_md.md
 
       - name: Check for HIGH alerts
+        id: zap-check
         if: always()
         run: |
           if [ -f report_json.json ]; then
@@ -64,8 +65,32 @@ jobs:
           print(len(high))
             ")
             echo "HIGH/CRITICAL ZAP alerts: $HIGH"
+            echo "high_count=$HIGH" >> $GITHUB_OUTPUT
             if [ "$HIGH" -gt "0" ]; then
               echo "::error::$HIGH HIGH/CRITICAL vulnerabilities found by DAST."
               exit 1
             fi
           fi
+
+      - name: Notify Discord — DAST PASSED
+        if: success()
+        uses: Ilshidur/action-discord@master
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        with:
+          args: |
+            🛡️ **DAST Scan PASSED** — `${{ github.repository }}`
+            OWASP ZAP found no HIGH/CRITICAL vulnerabilities.
+            🔗 ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+      - name: Notify Discord — DAST FAILED
+        if: failure()
+        uses: Ilshidur/action-discord@master
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        with:
+          args: |
+            🚨 **DAST Scan FAILED** — `${{ github.repository }}`
+            OWASP ZAP detected HIGH/CRITICAL vulnerabilities!
+            Check the ZAP report artifact for details.
+            🔗 ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

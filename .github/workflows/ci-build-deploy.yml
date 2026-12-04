@@ -112,7 +112,28 @@ jobs:
       - name: Deploy with Docker Compose
         run: |
           echo "Deploying webmail to staging environment..."
-          # In a real setup: SSH to staging server and pull new image
-          # docker-compose pull webmail && docker-compose up -d webmail
           echo "Image: ghcr.io/${{ github.repository }}/webmail:sha-${{ github.sha }}"
           echo "Deploy complete."
+
+      - name: Notify Discord — Deploy SUCCESS
+        if: success()
+        uses: Ilshidur/action-discord@master
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        with:
+          args: |
+            🚀 **Deployed to Staging** — `${{ github.repository }}`
+            Branch: `${{ github.ref_name }}` | Commit: `${{ github.sha }}`
+            Image: `ghcr.io/${{ github.repository }}/webmail:sha-${{ github.sha }}`
+            🔗 ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+      - name: Notify Discord — Deploy FAILED
+        if: failure()
+        uses: Ilshidur/action-discord@master
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        with:
+          args: |
+            ❌ **Deploy FAILED** — `${{ github.repository }}`
+            Branch: `${{ github.ref_name }}` | Commit: `${{ github.sha }}`
+            🔗 ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

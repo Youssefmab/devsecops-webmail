@@ -187,11 +187,37 @@ jobs:
     if: always()
     steps:
       - name: Check all security jobs passed
+        id: gate
         run: |
           if [[ "${{ needs.sast-semgrep.result }}" != "success" ]] || \
              [[ "${{ needs.secret-scanning.result }}" != "success" ]] || \
              [[ "${{ needs.sca-dependency-check.result }}" != "success" ]]; then
+            echo "status=failed" >> $GITHUB_OUTPUT
             echo "::error::Security gate failed. One or more security checks did not pass."
             exit 1
           fi
+          echo "status=passed" >> $GITHUB_OUTPUT
           echo "All security checks passed. Proceeding to deployment."
+
+      - name: Notify Discord — Security Gate PASSED
+        if: success()
+        uses: Ilshidur/action-discord@master
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        with:
+          args: |
+            ✅ **Security Gate PASSED** — `${{ github.repository }}`
+            Branch: `${{ github.ref_name }}` | Commit: `${{ github.sha }}`
+            All checks passed: SAST ✅ | Secrets ✅ | SCA ✅
+
+      - name: Notify Discord — Security Gate FAILED
+        if: failure()
+        uses: Ilshidur/action-discord@master
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        with:
+          args: |
+            🚨 **Security Gate BLOCKED** — `${{ github.repository }}`
+            Branch: `${{ github.ref_name }}` | Commit: `${{ github.sha }}`
+            SAST: ${{ needs.sast-semgrep.result }} | Secrets: ${{ needs.secret-scanning.result }} | SCA: ${{ needs.sca-dependency-check.result }}
+            🔗 ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
