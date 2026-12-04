@@ -1,0 +1,68 @@
+groups:
+  - name: webmail_availability
+    interval: 30s
+    rules:
+      - alert: WebmailDown
+        expr: up{job="webmail"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: ops
+        annotations:
+          summary: "Webmail is down"
+          description: "The webmail application has been unreachable for more than 1 minute."
+
+      - alert: WebmailHighErrorRate
+        expr: |
+          rate(webmail_http_requests_total{status_code=~"5.."}[5m]) /
+          rate(webmail_http_requests_total[5m]) > 0.05
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High error rate on Webmail"
+          description: "More than 5% of HTTP requests are returning 5xx errors."
+
+      - alert: WebmailHighLatency
+        expr: |
+          histogram_quantile(0.95, rate(webmail_http_request_duration_seconds_bucket[5m])) > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High response latency on Webmail"
+          description: "95th percentile latency is above 2 seconds."
+
+  - name: webmail_security
+    rules:
+      - alert: BruteForceLoginDetected
+        expr: |
+          rate(webmail_login_attempts_total{status=~"wrong_password|user_not_found"}[5m]) > 5
+        for: 1m
+        labels:
+          severity: critical
+          team: security
+        annotations:
+          summary: "Possible brute-force login attack"
+          description: "More than 5 failed login attempts per second detected."
+
+  - name: host_resources
+    rules:
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage on {{ $labels.instance }}"
+          description: "CPU usage is above 80%."
+
+      - alert: HighMemoryUsage
+        expr: |
+          (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage"
+          description: "Memory usage is above 85%."

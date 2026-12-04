@@ -1,0 +1,18 @@
+10010	IGNORE	Cookie No HttpOnly Flag (demo app, managed separately)
+10015	IGNORE	Incomplete or No Cache-control Header Set
+10027	IGNORE	Information Disclosure - Suspicious Comments
+10096	WARN	Timestamp Disclosure
+10035	WARN	Strict-Transport-Security Header Not Set
+10038	WARN	Content Security Policy (CSP) Header Not Set
+40003	FAIL	CRLF Injection
+40008	FAIL	Parameter Tampering
+40014	FAIL	Cross Site Scripting (Persistent)
+40016	FAIL	Cross Site Scripting (Persistent) - Prime
+40017	FAIL	Cross Site Scripting (Persistent) - Spider
+40018	FAIL	SQL Injection
+40019	FAIL	SQL Injection - MySQL
+40020	FAIL	SQL Injection - Hypersonic SQL
+40021	FAIL	SQL Injection - Oracle
+40022	FAIL	SQL Injection - PostgreSQL
+90019	FAIL	Server Side Code Injection
+90020	FAIL	Remote OS Command Injection

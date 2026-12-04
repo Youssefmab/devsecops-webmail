@@ -1,0 +1,87 @@
+:root {
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --danger: #dc2626;
+  --success: #16a34a;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --border: #e2e8f0;
+  --text: #1e293b;
+  --text-muted: #64748b;
+  --sidebar-width: 220px;
+  --navbar-height: 56px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); }
+
+/* Auth pages */
+.auth-page { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+.auth-container { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 2.5rem; width: 100%; max-width: 420px; box-shadow: 0 4px 24px rgba(0,0,0,.08); }
+.auth-logo { text-align: center; margin-bottom: 2rem; }
+.auth-logo h1 { font-size: 1.75rem; color: var(--primary); }
+.auth-logo p { color: var(--text-muted); font-size: .875rem; margin-top: .25rem; }
+.auth-footer { text-align: center; margin-top: 1.25rem; font-size: .875rem; color: var(--text-muted); }
+.demo-hint { text-align: center; margin-top: .75rem; font-size: .75rem; color: var(--text-muted); background: #f1f5f9; border-radius: 6px; padding: .5rem; }
+
+/* Forms */
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; font-size: .875rem; font-weight: 500; margin-bottom: .375rem; }
+.form-group input, .form-group textarea { width: 100%; padding: .625rem .875rem; border: 1px solid var(--border); border-radius: 8px; font-size: .9375rem; transition: border-color .15s; }
+.form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+.form-group textarea { resize: vertical; font-family: inherit; }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; gap: .375rem; padding: .5rem 1rem; border-radius: 7px; font-size: .875rem; font-weight: 500; cursor: pointer; border: none; text-decoration: none; transition: all .15s; }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+.btn-outline:hover { background: var(--bg); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-sm { padding: .3rem .75rem; font-size: .8125rem; }
+.btn-full { width: 100%; justify-content: center; }
+
+/* Alerts */
+.alert { padding: .75rem 1rem; border-radius: 8px; font-size: .875rem; margin-bottom: 1rem; }
+.alert-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+.alert-success { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+
+/* App layout */
+.app-page { display: flex; flex-direction: column; height: 100vh; }
+.navbar { height: var(--navbar-height); background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 1.5rem; }
+.nav-brand { font-size: 1.1rem; font-weight: 600; color: var(--primary); }
+.nav-user { display: flex; align-items: center; gap: 1rem; font-size: .875rem; color: var(--text-muted); }
+.app-layout { display: flex; flex: 1; overflow: hidden; }
+
+/* Sidebar */
+.sidebar { width: var(--sidebar-width); background: var(--surface); border-right: 1px solid var(--border); padding: 1rem; display: flex; flex-direction: column; gap: .75rem; }
+.compose-btn { margin-bottom: .25rem; }
+.sidebar-nav { list-style: none; display: flex; flex-direction: column; gap: .25rem; }
+.sidebar-nav li a { display: flex; align-items: center; gap: .5rem; padding: .5rem .75rem; border-radius: 7px; font-size: .875rem; color: var(--text); text-decoration: none; }
+.sidebar-nav li a:hover { background: var(--bg); }
+.sidebar-nav li.active a { background: #eff6ff; color: var(--primary); font-weight: 500; }
+.badge { margin-left: auto; background: var(--primary); color: #fff; border-radius: 99px; font-size: .7rem; padding: .1rem .45rem; }
+
+/* Email list */
+.email-list, .email-view, .compose-view { flex: 1; overflow-y: auto; padding: 1.5rem; }
+.email-list h2, .email-view h2, .compose-view h2 { font-size: 1.25rem; margin-bottom: 1.25rem; }
+.email-table { width: 100%; border-collapse: collapse; }
+.email-table tr { border-bottom: 1px solid var(--border); cursor: pointer; }
+.email-table tr:hover { background: #f8fafc; }
+.email-table tr.unread td { font-weight: 600; }
+.email-table td { padding: .75rem 1rem; font-size: .875rem; }
+.email-from { width: 220px; color: var(--text); }
+.email-date { width: 120px; color: var(--text-muted); text-align: right; }
+.empty-state { color: var(--text-muted); text-align: center; padding: 3rem; }
+
+/* Email view */
+.email-toolbar { display: flex; gap: .5rem; margin-bottom: 1.5rem; }
+.email-header { border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 1.5rem; }
+.email-header h2 { font-size: 1.1rem; margin-bottom: .5rem; }
+.email-meta { display: flex; flex-direction: column; gap: .25rem; font-size: .8125rem; color: var(--text-muted); }
+.email-body pre { white-space: pre-wrap; font-family: inherit; font-size: .9375rem; line-height: 1.6; }
+
+/* Compose */
+.compose-form { max-width: 720px; }
+.compose-actions { display: flex; gap: .75rem; margin-top: 1rem; }

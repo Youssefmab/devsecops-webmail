@@ -1,0 +1,40 @@
+title = "Webmail DevSecOps — GitLeaks Configuration"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "session-secret"
+description = "Hardcoded session secret"
+regex = '''(?i)session[_-]?secret\s*[:=]\s*['"][^'"]{8,}['"]'''
+tags = ["secret", "session"]
+severity = "HIGH"
+
+[[rules]]
+id = "smtp-password"
+description = "SMTP password in code"
+regex = '''(?i)smtp[_-]?pass(word)?\s*[:=]\s*['"][^'"]{4,}['"]'''
+tags = ["secret", "smtp"]
+severity = "HIGH"
+
+[[rules]]
+id = "jwt-secret"
+description = "JWT secret key"
+regex = '''(?i)jwt[_-]?secret\s*[:=]\s*['"][^'"]{8,}['"]'''
+tags = ["secret", "jwt"]
+severity = "HIGH"
+
+[allowlist]
+description = "Allowed patterns (test/example values)"
+regexes = [
+  '''changeme''',
+  '''example''',
+  '''your[-_].*here''',
+  '''devsecops-demo''',
+  '''\$\{.*\}'''
+]
+paths = [
+  '''\.env\.example''',
+  '''README\.md''',
+  '''\.gitleaks\.toml'''
+]

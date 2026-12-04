@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= folder === 'sent' ? 'Sent' : 'Inbox' %> — Webmail</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="app-page">
+  <nav class="navbar">
+    <div class="nav-brand">&#9993; Webmail</div>
+    <div class="nav-user">
+      <span>&#128100; <%= user.name %></span>
+      <a href="/auth/logout" class="btn btn-sm btn-outline">Logout</a>
+    </div>
+  </nav>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <a href="/mail/compose" class="btn btn-primary btn-full compose-btn">&#9998; Compose</a>
+      <ul class="sidebar-nav">
+        <li class="<%= folder === 'inbox' ? 'active' : '' %>"><a href="/mail/inbox">&#128229; Inbox <span class="badge"><%= emails.filter(e => !e.read).length %></span></a></li>
+        <li class="<%= folder === 'sent' ? 'active' : '' %>"><a href="/mail/sent">&#128228; Sent</a></li>
+      </ul>
+    </aside>
+    <main class="email-list">
+      <h2><%= folder === 'sent' ? 'Sent Mail' : 'Inbox' %></h2>
+      <% if (emails.length === 0) { %>
+        <div class="empty-state">No emails here yet.</div>
+      <% } else { %>
+        <table class="email-table">
+          <% emails.forEach(email => { %>
+            <tr class="<%= !email.read ? 'unread' : '' %>" onclick="location.href='/mail/email/<%= email.id %>'">
+              <td class="email-from"><%= folder === 'sent' ? email.to : email.from %></td>
+              <td class="email-subject"><%= email.subject %></td>
+              <td class="email-date"><%= new Date(email.date).toLocaleDateString() %></td>
+            </tr>
+          <% }) %>
+        </table>
+      <% } %>
+    </main>
+  </div>
+</body>
+</html>

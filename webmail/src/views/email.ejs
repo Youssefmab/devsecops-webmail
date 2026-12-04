@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= email.subject %> — Webmail</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="app-page">
+  <nav class="navbar">
+    <div class="nav-brand">&#9993; Webmail</div>
+    <div class="nav-user">
+      <span>&#128100; <%= user.name %></span>
+      <a href="/auth/logout" class="btn btn-sm btn-outline">Logout</a>
+    </div>
+  </nav>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <a href="/mail/compose" class="btn btn-primary btn-full compose-btn">&#9998; Compose</a>
+      <ul class="sidebar-nav">
+        <li><a href="/mail/inbox">&#128229; Inbox</a></li>
+        <li><a href="/mail/sent">&#128228; Sent</a></li>
+      </ul>
+    </aside>
+    <main class="email-view">
+      <div class="email-toolbar">
+        <a href="/mail/inbox" class="btn btn-sm btn-outline">&#8592; Back</a>
+        <button class="btn btn-sm btn-danger" onclick="deleteEmail('<%= email.id %>')">&#128465; Delete</button>
+      </div>
+      <div class="email-header">
+        <h2><%= email.subject %></h2>
+        <div class="email-meta">
+          <span><strong>From:</strong> <%= email.from %></span>
+          <span><strong>To:</strong> <%= email.to %></span>
+          <span><strong>Date:</strong> <%= new Date(email.date).toLocaleString() %></span>
+        </div>
+      </div>
+      <div class="email-body">
+        <!-- Body rendered as text, not HTML, to prevent XSS -->
+        <pre><%= email.body %></pre>
+      </div>
+    </main>
+  </div>
+  <script>
+    function deleteEmail(id) {
+      if (!confirm('Delete this email?')) return;
+      fetch('/mail/email/' + id, { method: 'DELETE' })
+        .then(() => window.location.href = '/mail/inbox');
+    }
+  </script>
+</body>
+</html>
