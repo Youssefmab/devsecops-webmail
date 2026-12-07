@@ -16,7 +16,10 @@ jobs:
   dast-zap:
     name: "DAST — OWASP ZAP Baseline Scan"
     runs-on: ubuntu-latest
-    if: ${{ github.event.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch' }}
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main')
     services:
       webmail:
         image: ghcr.io/${{ github.repository }}/webmail:latest
@@ -25,7 +28,7 @@ jobs:
         env:
           NODE_ENV: test
           SESSION_SECRET: test-secret-dast
-        options: --health-cmd "wget -qO- http://localhost:3000/health" --health-interval 10s --health-timeout 5s --health-retries 10
+        options: --health-cmd "curl -sf http://localhost:3000/health" --health-interval 10s --health-timeout 5s --health-retries 10
 
     steps:
       - uses: actions/checkout@v4
