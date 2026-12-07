@@ -118,7 +118,8 @@ jobs:
           echo "Deploy complete."
 
       - name: Notify Discord — Deploy SUCCESS
-        if: success()
+        if: success() && secrets.DISCORD_WEBHOOK_URL != ''
+        continue-on-error: true
         uses: Ilshidur/action-discord@master
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
@@ -130,7 +131,8 @@ jobs:
             🔗 ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
       - name: Notify Discord — Deploy FAILED
-        if: failure()
+        if: failure() && secrets.DISCORD_WEBHOOK_URL != ''
+        continue-on-error: true
         uses: Ilshidur/action-discord@master
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
