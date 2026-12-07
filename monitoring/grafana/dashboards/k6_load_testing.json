@@ -1,0 +1,124 @@
+{
+  "title": "k6 — Load Testing Results",
+  "uid": "k6-load-testing",
+  "tags": ["k6", "loadtest", "devsecops"],
+  "timezone": "browser",
+  "refresh": "5s",
+  "time": { "from": "now-30m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Virtual Users (VUs)",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "datasource": "InfluxDB-k6",
+      "targets": [{
+        "rawQuery": true,
+        "query": "SELECT mean(\"value\") FROM \"vus\" WHERE $timeFilter GROUP BY time($__interval) fill(0)",
+        "alias": "VUs"
+      }],
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "palette-classic" }, "unit": "short" }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Request Rate (req/s)",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "datasource": "InfluxDB-k6",
+      "targets": [{
+        "rawQuery": true,
+        "query": "SELECT non_negative_derivative(max(\"value\"), 1s) FROM \"http_reqs\" WHERE $timeFilter GROUP BY time($__interval)",
+        "alias": "req/s"
+      }]
+    },
+    {
+      "id": 3,
+      "title": "Response Time Percentiles",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 8, "w": 24, "h": 8 },
+      "datasource": "InfluxDB-k6",
+      "targets": [
+        {
+          "rawQuery": true,
+          "query": "SELECT percentile(\"value\", 50) FROM \"http_req_duration\" WHERE $timeFilter GROUP BY time($__interval)",
+          "alias": "p50"
+        },
+        {
+          "rawQuery": true,
+          "query": "SELECT percentile(\"value\", 95) FROM \"http_req_duration\" WHERE $timeFilter GROUP BY time($__interval)",
+          "alias": "p95"
+        },
+        {
+          "rawQuery": true,
+          "query": "SELECT percentile(\"value\", 99) FROM \"http_req_duration\" WHERE $timeFilter GROUP BY time($__interval)",
+          "alias": "p99"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ms" } }
+    },
+    {
+      "id": 4,
+      "title": "Error Rate",
+      "type": "stat",
+      "gridPos": { "x": 0, "y": 16, "w": 6, "h": 4 },
+      "datasource": "InfluxDB-k6",
+      "targets": [{
+        "rawQuery": true,
+        "query": "SELECT last(\"value\") FROM \"http_req_failed\" WHERE $timeFilter",
+        "alias": "error rate"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "thresholds": { "steps": [{"color":"green","value":0},{"color":"yellow","value":0.01},{"color":"red","value":0.05}] }
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Total Requests",
+      "type": "stat",
+      "gridPos": { "x": 6, "y": 16, "w": 6, "h": 4 },
+      "datasource": "InfluxDB-k6",
+      "targets": [{
+        "rawQuery": true,
+        "query": "SELECT last(\"value\") FROM \"http_reqs\" WHERE $timeFilter",
+        "alias": "total"
+      }],
+      "fieldConfig": { "defaults": { "unit": "short" } }
+    },
+    {
+      "id": 6,
+      "title": "Checks Pass Rate",
+      "type": "stat",
+      "gridPos": { "x": 12, "y": 16, "w": 6, "h": 4 },
+      "datasource": "InfluxDB-k6",
+      "targets": [{
+        "rawQuery": true,
+        "query": "SELECT last(\"value\") / (last(\"value\") + last(\"fails\")) FROM \"checks\" WHERE $timeFilter",
+        "alias": "pass rate"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "thresholds": { "steps": [{"color":"red","value":0},{"color":"yellow","value":0.9},{"color":"green","value":0.99}] }
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "Max Active VUs",
+      "type": "stat",
+      "gridPos": { "x": 18, "y": 16, "w": 6, "h": 4 },
+      "datasource": "InfluxDB-k6",
+      "targets": [{
+        "rawQuery": true,
+        "query": "SELECT max(\"value\") FROM \"vus\" WHERE $timeFilter",
+        "alias": "max VUs"
+      }],
+      "fieldConfig": { "defaults": { "unit": "short" } }
+    }
+  ]
+}
