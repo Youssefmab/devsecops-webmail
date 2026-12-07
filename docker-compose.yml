@@ -177,6 +177,11 @@ services:
       POSTGRES_DB: sonarqube
     volumes:
       - sonarqube_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sonar -d sonarqube"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
     networks:
       - devsecops
 
@@ -195,7 +200,8 @@ services:
       - sonarqube_extensions:/opt/sonarqube/extensions
       - sonarqube_logs:/opt/sonarqube/logs
     depends_on:
-      - sonarqube-db
+      sonarqube-db:
+        condition: service_healthy
     networks:
       - devsecops
     ulimits:
@@ -209,11 +215,13 @@ services:
     container_name: alertmanager-discord
     restart: unless-stopped
     environment:
-      DISCORD_WEBHOOK: ${DISCORD_WEBHOOK_URL}
+      DISCORD_WEBHOOK: ${DISCORD_WEBHOOK_URL:-}
     networks:
       - devsecops
     depends_on:
       - alertmanager
+    profiles:
+      - discord
 
   # ─── OWASP ZAP (DAST) ─────────────────────────────────────────
   zap:
