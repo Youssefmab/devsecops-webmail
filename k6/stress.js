@@ -40,23 +40,23 @@ export default function () {
     return;
   }
 
-  const cookies = login();
-  if (!cookies) {
+  const loggedIn = login();
+  if (!loggedIn) {
     errors.add(1);
     sleep(1);
     return;
   }
 
-  const inbox = getInbox(cookies);
+  const inbox = getInbox();
   errors.add(!check(inbox, { 'inbox ok': (r) => r.status === 200 }));
 
-  readEmail(cookies, '1');
+  readEmail('1');
 
   if (Math.random() > 0.7) {
-    sendEmail(cookies);
+    sendEmail();
   }
 
-  logout(cookies);
+  logout();
 
   latency.add(Date.now() - start);
   sleep(0.5);

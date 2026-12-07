@@ -41,9 +41,9 @@ export default function () {
 
   // Login
   const loginStart = Date.now();
-  const cookies = login();
+  const loggedIn = login();
   loginDuration.add(Date.now() - loginStart);
-  if (!cookies) {
+  if (!loggedIn) {
     emailErrors.add(1);
     sleep(2);
     return;
@@ -52,7 +52,7 @@ export default function () {
 
   // Browse inbox
   const inboxStart = Date.now();
-  const inbox = getInbox(cookies);
+  const inbox = getInbox();
   inboxDuration.add(Date.now() - inboxStart);
   emailErrors.add(!check(inbox, {
     'inbox: 200': (r) => r.status === 200,
@@ -61,7 +61,7 @@ export default function () {
 
   // Read an email
   const emailId = Math.random() > 0.5 ? '1' : '2';
-  const emailRes = readEmail(cookies, emailId);
+  const emailRes = readEmail(emailId);
   emailErrors.add(!check(emailRes, {
     'read email: 200': (r) => r.status === 200,
   }));
@@ -69,7 +69,7 @@ export default function () {
 
   // 50% of users send an email
   if (Math.random() > 0.5) {
-    const send = sendEmail(cookies);
+    const send = sendEmail();
     const sent = check(send, {
       'send email: 200': (r) => r.status === 200,
     });
@@ -79,6 +79,6 @@ export default function () {
   }
 
   // Logout
-  logout(cookies);
+  logout();
   sleep(1);
 }

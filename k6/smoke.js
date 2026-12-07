@@ -29,35 +29,35 @@ export default function () {
   sleep(0.5);
 
   // Login
-  const cookies = login();
-  errors.add(cookies === null);
-  if (!cookies) return;
+  const loggedIn = login();
+  errors.add(!loggedIn);
+  if (!loggedIn) return;
   sleep(0.5);
 
   // Inbox
-  const inbox = getInbox(cookies);
+  const inbox = getInbox();
   errors.add(!check(inbox, {
     'inbox: status 200': (r) => r.status === 200,
-    'inbox: has content': (r) => r.body.includes('inbox') || r.body.includes('Inbox'),
+    'inbox: has content': (r) => r.body.includes('Inbox') || r.body.includes('email-table'),
   }));
   sleep(0.5);
 
   // Read email
-  const email = readEmail(cookies, '1');
+  const email = readEmail('1');
   errors.add(!check(email, {
     'read email: status 200': (r) => r.status === 200,
   }));
   sleep(0.5);
 
   // Send email
-  const send = sendEmail(cookies);
+  const send = sendEmail();
   errors.add(!check(send, {
     'send email: status 200': (r) => r.status === 200,
   }));
   sleep(0.5);
 
   // Logout
-  const lo = logout(cookies);
+  const lo = logout();
   errors.add(!check(lo, {
     'logout: redirect': (r) => r.status === 302 || r.status === 200,
   }));
