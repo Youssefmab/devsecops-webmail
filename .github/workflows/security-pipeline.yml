@@ -201,7 +201,7 @@ jobs:
           echo "All security checks passed. Proceeding to deployment."
 
       - name: Notify Discord — Security Gate PASSED
-        if: success() && secrets.DISCORD_WEBHOOK_URL != ''
+        if: success()
         continue-on-error: true
         uses: Ilshidur/action-discord@master
         env:
@@ -213,7 +213,7 @@ jobs:
             All checks passed: SAST ✅ | Secrets ✅ | SCA ✅
 
       - name: Notify Discord — Security Gate FAILED
-        if: failure() && secrets.DISCORD_WEBHOOK_URL != ''
+        if: failure()
         continue-on-error: true
         uses: Ilshidur/action-discord@master
         env:
