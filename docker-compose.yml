@@ -30,6 +30,7 @@ services:
       SESSION_SECRET: ${SESSION_SECRET:-devsecops-demo-secret-change-in-prod}
       LOKI_HOST: http://loki:3100
       LOG_LEVEL: info
+      COOKIE_SECURE: 'false'
     networks:
       - devsecops
     depends_on:
