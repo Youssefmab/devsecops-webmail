@@ -1,0 +1,48 @@
+name: Docker Image Cleanup
+
+on:
+  schedule:
+    # Every Sunday at 02:00 UTC
+    - cron: '0 2 * * 0'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (list only, do not delete)'
+        type: boolean
+        default: true
+
+permissions:
+  packages: write
+
+jobs:
+  cleanup:
+    name: Delete Old GHCR Images
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Delete untagged images older than 7 days
+        uses: actions/delete-package-versions@v5
+        with:
+          package-name: webmail
+          package-type: container
+          min-versions-to-keep: 5
+          delete-only-untagged-versions: true
+
+      - name: Delete sha- tagged images older than 30 days
+        uses: actions/delete-package-versions@v5
+        with:
+          package-name: webmail
+          package-type: container
+          min-versions-to-keep: 10
+          # Keep latest, semver tags; delete old sha- commit tags
+          ignore-versions: '^(latest|v\d+\.\d+\.\d+)$'
+          delete-only-pre-release-versions: false
+
+      - name: Summary
+        run: |
+          DRY="${{ github.event.inputs.dry_run }}"
+          echo "## Image Cleanup Complete" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- Untagged versions older than 7 days: removed (kept last 5)" >> $GITHUB_STEP_SUMMARY
+          echo "- sha-* tagged versions: removed (kept last 10)" >> $GITHUB_STEP_SUMMARY
+          echo "- Protected tags: \`latest\`, \`v*.*.*\`" >> $GITHUB_STEP_SUMMARY

@@ -1,0 +1,66 @@
+name: Code Quality Gate
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+jobs:
+  lint-and-coverage:
+    name: Lint & Coverage
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: webmail
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: webmail/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npx eslint src/ --ext .js --format stylish
+        continue-on-error: false
+
+      - name: Run tests with coverage
+        run: npm test -- --coverage --coverageReporters=text --coverageReporters=lcov
+        env:
+          NODE_ENV: test
+
+      - name: Enforce coverage threshold
+        run: |
+          LINES=$(cat coverage/coverage-summary.json | \
+            node -e "const d=require('/dev/stdin');console.log(d.total.lines.pct)")
+          echo "Line coverage: $LINES%"
+          node -e "
+            const pct = parseFloat('$LINES');
+            if (pct < 60) {
+              console.error('Coverage ' + pct + '% is below the 60% threshold');
+              process.exit(1);
+            }
+            console.log('Coverage check passed: ' + pct + '%');
+          "
+
+      - name: Upload coverage to GitHub Summary
+        if: always()
+        run: |
+          echo "## Coverage Report" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          cat coverage/coverage-summary.json | \
+            node -e "
+              const d=require('/dev/stdin');
+              const t=d.total;
+              console.log('Lines:     ' + t.lines.pct + '% (' + t.lines.covered + '/' + t.lines.total + ')');
+              console.log('Functions: ' + t.functions.pct + '% (' + t.functions.covered + '/' + t.functions.total + ')');
+              console.log('Branches:  ' + t.branches.pct + '% (' + t.branches.covered + '/' + t.branches.total + ')');
+            " >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY

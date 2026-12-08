@@ -1,0 +1,80 @@
+name: Release & Changelog
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  release:
+    name: Create Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate changelog from commits
+        id: changelog
+        run: |
+          PREV_TAG=$(git tag --sort=-version:refname | sed -n '2p')
+          CURR_TAG=${GITHUB_REF_NAME}
+
+          echo "## What's Changed" > RELEASE_NOTES.md
+          echo "" >> RELEASE_NOTES.md
+
+          if [ -n "$PREV_TAG" ]; then
+            echo "### Features" >> RELEASE_NOTES.md
+            git log ${PREV_TAG}..${CURR_TAG} --pretty=format:"- %s (%h)" --no-merges \
+              | grep -i "^- feat" >> RELEASE_NOTES.md || true
+
+            echo "" >> RELEASE_NOTES.md
+            echo "### Fixes" >> RELEASE_NOTES.md
+            git log ${PREV_TAG}..${CURR_TAG} --pretty=format:"- %s (%h)" --no-merges \
+              | grep -i "^- fix" >> RELEASE_NOTES.md || true
+
+            echo "" >> RELEASE_NOTES.md
+            echo "### Security" >> RELEASE_NOTES.md
+            git log ${PREV_TAG}..${CURR_TAG} --pretty=format:"- %s (%h)" --no-merges \
+              | grep -i "^- sec\|cve\|vuln\|trivy\|zap\|sast\|dast" >> RELEASE_NOTES.md || true
+
+            echo "" >> RELEASE_NOTES.md
+            echo "### Other Changes" >> RELEASE_NOTES.md
+            git log ${PREV_TAG}..${CURR_TAG} --pretty=format:"- %s (%h)" --no-merges \
+              | grep -iv "^- feat\|^- fix\|cve\|vuln\|trivy\|zap\|sast\|dast" >> RELEASE_NOTES.md || true
+
+            echo "" >> RELEASE_NOTES.md
+            echo "**Full Changelog:** https://github.com/${{ github.repository }}/compare/${PREV_TAG}...${CURR_TAG}" >> RELEASE_NOTES.md
+          else
+            git log --pretty=format:"- %s (%h)" --no-merges >> RELEASE_NOTES.md
+          fi
+
+          cat RELEASE_NOTES.md
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push release image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./webmail
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/webmail:${{ github.ref_name }}
+            ghcr.io/${{ github.repository_owner }}/webmail:latest
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: RELEASE_NOTES.md
+          generate_release_notes: false
+          make_latest: true
