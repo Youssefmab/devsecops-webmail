@@ -1,0 +1,11 @@
+vulnerability:
+  # Only fail on CVEs that have a fix available.
+  # Base-image CVEs with no upstream patch are reported but do not block CI.
+  ignore-unfixed: true
+  type:
+    - os
+    - library
+
+severity:
+  - CRITICAL
+  - HIGH
