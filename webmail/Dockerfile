@@ -8,14 +8,15 @@ FROM base AS deps
 COPY package*.json ./
 RUN npm ci --only=production
 
-# Build / final
+# Final runtime — node binary only, npm removed to eliminate npm-internal CVEs
 FROM base AS runner
 ENV NODE_ENV=production
 COPY --from=deps /app/node_modules ./node_modules
 COPY src/ ./src/
 COPY package.json ./
 
-RUN chown -R appuser:appgroup /app
+RUN npm uninstall -g npm corepack && \
+    chown -R appuser:appgroup /app
 USER appuser
 
 EXPOSE 3000
